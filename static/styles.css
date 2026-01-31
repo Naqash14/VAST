@@ -1,0 +1,58 @@
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+    padding: 20px;
+    overflow-x: hidden;
+}
+
+@keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+.background { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+
+.floating-element {
+    position: absolute; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(102,126,234,0.15), rgba(118,75,162,0.15));
+    filter: blur(60px); animation: floatElement 20s infinite ease-in-out;
+}
+.el1 { width: 400px; height: 400px; top: -150px; left: -150px; }
+.el2 { width: 350px; height: 350px; bottom: -120px; right: -120px; }
+
+@keyframes floatElement { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-30px, 30px); } }
+
+.container { width: 100%; max-width: 420px; position: relative; z-index: 1; }
+
+.auth-box {
+    background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(25px);
+    border-radius: 24px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+
+.logo-image {
+    width: 60px; height: 60px;
+    background-image: url('/static/VAST.png'); /* FIXED FOR FLASK */
+    background-size: contain; background-repeat: no-repeat; background-position: center;
+}
+
+.logo-text { font-size: 32px; font-weight: 800; background: linear-gradient(90deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+.input-group { position: relative; margin-bottom: 20px; }
+.input-group input { width: 100%; padding: 15px 15px 15px 45px; border-radius: 10px; border: 1px solid #ddd; }
+.input-group i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #aaa; }
+
+.submit-btn {
+    width: 100%; padding: 15px; background: linear-gradient(90deg, #667eea, #764ba2);
+    border: none; border-radius: 10px; color: white; font-weight: 600; cursor: pointer;
+}
+
+.form { display: none; }
+.form.active { display: block; }
+
+/* Dashboard Specific */
+.dashboard-container { max-width: 1000px; width: 95%; background: white; padding: 30px; border-radius: 20px; }
+textarea { width: 100%; height: 200px; border-radius: 10px; padding: 10px; border: 1px solid #ccc; font-family: monospace; }

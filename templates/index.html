@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VAST | Secure Auth</title>
+    <style>
+        :root { --primary: #6366f1; --primary-hover: #4f46e5; --bg: #f8fafc; }
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background: radial-gradient(circle at top right, #6366f1, #4338ca);
+            margin: 0; display: flex; align-items: center; justify-content: center; height: 100vh; 
+        }
+        .auth-container { 
+            background: white; padding: 2.5rem; border-radius: 24px; 
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); 
+            width: 100%; max-width: 420px; text-align: center;
+        }
+        .logo-img { width: 70px; margin-bottom: 0.5rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+        h2 { color: #1e293b; margin-bottom: 1.5rem; font-size: 26px; letter-spacing: -0.5px; }
+
+        .input-group { text-align: left; margin-bottom: 1.2rem; position: relative; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; color: #475569; font-size: 14px; }
+        
+        input { 
+            width: 100%; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; 
+            font-size: 16px; box-sizing: border-box; font-family: inherit;
+            color: #000; background: #fff; transition: all 0.3s ease;
+        }
+        input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
+
+        /* Password Strength Meter Styling */
+        .strength-meter {
+            height: 6px; width: 100%; background: #e2e8f0; margin-top: 8px;
+            border-radius: 10px; overflow: hidden; display: none;
+        }
+        .strength-bar { height: 100%; width: 0%; transition: all 0.4s ease; }
+        .strength-text { font-size: 12px; margin-top: 4px; font-weight: bold; display: none; }
+
+        button { 
+            width: 100%; padding: 14px; background: var(--primary); color: white; border: none; 
+            border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; 
+            transition: transform 0.2s, background 0.2s; margin-top: 10px;
+        }
+        button:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        button:active { transform: translateY(0px); }
+
+        .toggle-link { margin-top: 1.5rem; color: #64748b; font-size: 14px; cursor: pointer; display: block; }
+        .toggle-link b { color: var(--primary); }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <img src="{{ url_for('static', filename='VAST.png') }}" class="logo-img">
+        <h2 id="form-title">Sign In to VAST</h2>
+        
+        <div id="name-field" class="input-group" style="display: none;">
+            <label>Full Name</label>
+            <input type="text" id="name" placeholder="John Doe">
+        </div>
+
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="name@company.com">
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="••••••••" oninput="checkStrength(this.value)">
+            <div id="meter-container" class="strength-meter">
+                <div id="strength-bar" class="strength-bar"></div>
+            </div>
+            <div id="strength-text" class="strength-text"></div>
+        </div>
+
+        <button onclick="handleSubmit()" id="submit-btn">Sign In</button>
+        <span class="toggle-link" onclick="toggleAuth()" id="toggle-text">New here? <b>Create Account</b></span>
+    </div>
+
+    <script>
+        let isLogin = true;
+
+        function toggleAuth() {
+            isLogin = !isLogin;
+            document.getElementById('form-title').innerText = isLogin ? 'Sign In to VAST' : 'Create Account';
+            document.getElementById('submit-btn').innerText = isLogin ? 'Sign In' : 'Register';
+            document.getElementById('name-field').style.display = isLogin ? 'none' : 'block';
+            
+            // Show strength meter only on signup
+            const meter = document.getElementById('meter-container');
+            const text = document.getElementById('strength-text');
+            meter.style.display = isLogin ? 'none' : 'block';
+            text.style.display = isLogin ? 'none' : 'block';
+        }
+
+        function checkStrength(pass) {
+            if (isLogin) return;
+            let strength = 0;
+            if (pass.length > 5) strength++;
+            if (pass.match(/[a-z]/) && pass.match(/[A-Z]/)) strength++;
+            if (pass.match(/\d/)) strength++;
+            if (pass.match(/[^a-zA-Z\d]/)) strength++;
+
+            const bar = document.getElementById('strength-bar');
+            const text = document.getElementById('strength-text');
+            
+            const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'];
+            const labels = ['Very Weak', 'Weak', 'Medium', 'Strong'];
+
+            if (pass.length === 0) {
+                bar.style.width = '0%';
+                text.innerText = '';
+            } else {
+                bar.style.width = (strength + 1) * 25 + '%';
+                bar.style.backgroundColor = colors[strength];
+                text.innerText = labels[strength];
+                text.style.color = colors[strength];
+            }
+        }
+
+        async function handleSubmit() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const name = document.getElementById('name').value;
+
+            if (!isLogin && password.length < 6) {
+                alert("Password must be at least 6 characters for security.");
+                return;
+            }
+
+            const endpoint = isLogin ? '/api/signin' : '/api/signup';
+            const payload = isLogin ? { email, password } : { name, email, password };
+
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                if (!isLogin) alert("Account created! Now please login.");
+                window.location.href = isLogin ? '/dashboard' : '/';
+            } else {
+                alert(result.message);
+            }
+        }
+    </script>
+</body>
+</html>

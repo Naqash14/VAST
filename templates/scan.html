@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VAST | Security Scanner</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #f0f4ff 0%, #ffffff 100%); 
+            margin: 0; display: flex; min-height: 100vh;
+        }
+        .sidebar { 
+            width: 250px; background: white; height: 100vh; border-right: 1px solid #e2e8f0; 
+            padding: 2rem 1.5rem; position: fixed; display: flex; flex-direction: column; 
+            box-sizing: border-box; z-index: 100;
+        }
+        .logo-box { display: flex; align-items: center; gap: 12px; margin-bottom: 3rem; }
+        .logo-img { width: 55px; height: 55px; object-fit: contain; }
+        .brand-name { color: #6366f1; margin: 0; font-size: 30px; }
+        .nav-links { flex-grow: 1; }
+        .nav-item { display: block; padding: 12px 0; color: #475569; text-decoration: none; font-weight: 500; font-size: 18px; }
+        .logout-link { color: #ef4444; padding: 15px 0; text-decoration: none; font-weight: bold; border-top: 1px solid #f1f5f9; font-size: 18px; }
+
+        .main { margin-left: 250px; padding: 4rem; flex: 1; }
+        .scan-container { background: white; padding: 2.5rem; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        
+        h1 { font-size: 32px; color: #1e293b; margin-top: 0; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; color: #334155; }
+        
+        input[type="text"] { width: 100%; padding: 12px; margin-bottom: 25px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 16px; box-sizing: border-box; font-family: inherit; }
+        .upload-section { border: 2px dashed #cbd5e1; padding: 20px; border-radius: 8px; background: #f8fafc; margin-bottom: 25px; }
+        
+        textarea { width: 100%; height: 280px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: 'Consolas', monospace; padding: 1rem; margin-top: 10px; box-sizing: border-box; font-size: 14px; }
+        
+        .btn-scan { background: #6366f1; color: white; padding: 15px; border-radius: 8px; border: none; width: 100%; font-weight: bold; cursor: pointer; margin-top: 25px; font-size: 18px; }
+        
+        /* Professional PDF Button Styling */
+        .btn-pdf { background: #10b981; color: white; padding: 15px; border-radius: 8px; border: none; width: 100%; font-weight: bold; cursor: pointer; margin-top: 20px; font-size: 18px; transition: 0.2s; }
+        .btn-pdf:hover { background: #059669; }
+
+        .finding { border-left: 8px solid #ef4444; background: #fff5f5; padding: 1.5rem; margin-top: 15px; border-radius: 8px; }
+
+        /* PDF Printing Logic: Shows logo header only on print */
+        #pdf-header { display: none; }
+        @media print {
+            .sidebar, .btn-scan, .btn-pdf, form, h1:not(.report-title), label { display: none !important; }
+            .main { margin: 0; padding: 0; }
+            .scan-container { border: none; box-shadow: none; }
+            #pdf-header { 
+                display: flex !important; align-items: center; gap: 20px; 
+                border-bottom: 3px solid #6366f1; padding-bottom: 20px; margin-bottom: 30px; 
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo-box">
+            <img src="{{ url_for('static', filename='VAST.png') }}" class="logo-img">
+            <h1 class="brand-name">VAST</h1>
+        </div>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-item">Dashboard</a>
+            <a href="/history" class="nav-item">Scan History</a>
+        </div>
+        <a href="/logout" class="logout-link">Logout</a>
+    </div>
+
+    <div class="main">
+        <div id="pdf-header">
+            <img src="{{ url_for('static', filename='VAST.png') }}" width="70">
+            <div>
+                <h1 style="color:#6366f1; margin:0;">VAST SECURITY AUDIT REPORT</h1>
+                <p style="margin:5px 0 0 0; font-weight:bold;">Project: {{ project_name }}</p>
+            </div>
+        </div>
+
+        <div class="scan-container">
+            <h1 class="report-title">Static Analysis Engine</h1>
+            <form method="POST" enctype="multipart/form-data">
+                <label>Project Name:</label>
+                <input type="text" name="project_name" value="{{ project_name }}" required>
+                
+                <label>Upload C Source File:</label>
+                <div class="upload-section">
+                    <input type="file" name="code_file" accept=".c,.cpp,.h">
+                </div>
+
+                <label>Or Paste Source Code:</label>
+                <textarea name="code">{{ code }}</textarea>
+                
+                <button type="submit" class="btn-scan">Run Security Audit</button>
+            </form>
+
+            {% if findings %}
+            <div style="margin-top: 3rem;">
+                <h2 style="color: #1e293b;">Security Findings:</h2>
+                {% for f in findings %}
+                <div class="finding">
+                    <p style="font-weight:bold; color:#ef4444;">[ {{ f.extra.severity }} ] Line: {{ f.start.line }}</p>
+                    <p>{{ f.extra.message }}</p>
+                </div>
+                {% endfor %}
+                
+                <button onclick="window.print()" class="btn-pdf">Download Report (PDF)</button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VAST | Dashboard</title>
+    <style>
+        /* Modern Gradient Background */
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: linear-gradient(135deg, #f0f4ff 0%, #ffffff 100%); 
+            margin: 0; 
+            display: flex; 
+            min-height: 100vh;
+        }
+
+        /* Sidebar: Fixed width, no overlap, professional spacing */
+        .sidebar { 
+            width: 250px; 
+            background: white; 
+            height: 100vh; 
+            border-right: 1px solid #e2e8f0; 
+            padding: 2rem 1.5rem; 
+            position: fixed; 
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            z-index: 100;
+        }
+
+        /* Logo and Brand Branding */
+        .logo-box { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            margin-bottom: 3rem; 
+        }
+        .logo-img { 
+            width: 55px; 
+            height: 55px; 
+            object-fit: contain; 
+        }
+        .brand-name { 
+            color: #6366f1; 
+            margin: 0; 
+            font-size: 30px; 
+            letter-spacing: 0.5px;
+        }
+
+        /* Navigation Links */
+        .nav-links { flex-grow: 1; }
+        .nav-item { 
+            display: block; 
+            padding: 12px 0; 
+            color: #475569; 
+            text-decoration: none; 
+            font-weight: 500; 
+            font-size: 18px;
+            transition: 0.2s;
+        }
+        .nav-item:hover { color: #6366f1; }
+
+        /* Logout: Clearly visible and separated */
+        .logout-link { 
+            color: #ef4444; 
+            padding: 15px 0; 
+            text-decoration: none; 
+            font-weight: bold; 
+            border-top: 1px solid #f1f5f9; 
+            font-size: 18px;
+        }
+        .logout-link:hover { opacity: 0.8; }
+
+        /* Main Content: Offset by Sidebar Width */
+        .main { 
+            margin-left: 250px; 
+            padding: 4rem; 
+            flex: 1; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Welcome Banner */
+        .welcome-card { 
+            background: white; 
+            padding: 2.5rem; 
+            border-radius: 16px; 
+            border: 1px solid #e2e8f0; 
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .welcome-card h1 { margin: 0; font-size: 34px; color: #1e293b; }
+        .welcome-card p { color: #64748b; font-size: 18px; margin-top: 10px; }
+
+        /* Action Cards Grid */
+        .grid { display: flex; gap: 2.5rem; }
+
+        /* Cards: Black text/border by default */
+        .card { 
+            flex: 1; 
+            background: white; 
+            padding: 4.5rem 2rem; 
+            border-radius: 16px; 
+            border: 1px solid #e2e8f0; 
+            text-align: center; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+        }
+        .card h2 { color: #000000; margin: 0; font-size: 26px; transition: 0.3s; }
+        .card p { color: #64748b; margin-top: 12px; font-size: 16px; }
+
+        /* Hover Effect: Blue border and blue text */
+        .card:hover { 
+            border-color: #6366f1; 
+            transform: translateY(-8px); 
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.15); 
+        }
+        .card:hover h2 { color: #6366f1; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo-box">
+            <img src="{{ url_for('static', filename='VAST.png') }}" class="logo-img">
+            <h1 class="brand-name">VAST</h1>
+        </div>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-item">Dashboard</a>
+            <a href="/history" class="nav-item">Scan History</a>
+        </div>
+        <a href="/logout" class="logout-link">Logout</a>
+    </div>
+
+    <div class="main">
+        <div class="welcome-card">
+            <h1>Welcome back, {{ user.name }}!</h1>
+            <p>Ready to audit your code with the VAST Engine?</p>
+        </div>
+
+        <div class="grid">
+            <div class="card" onclick="location.href='/scan'">
+                <h2>+ Create New Project</h2>
+                <p>Start a fresh security analysis</p>
+            </div>
+            
+            <div class="card" onclick="location.href='/history'">
+                <h2>Open Existing Project</h2>
+                <p>View your previously saved reports</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

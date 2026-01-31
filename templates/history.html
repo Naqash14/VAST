@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VAST | History</title>
+    <style>
+        /* Keeping your preferred font and background */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #f0f4ff 0%, #ffffff 100%); 
+            margin: 0; display: flex; min-height: 100vh;
+        }
+
+        /* Sidebar: Fixed 250px width to match Dashboard and Scan pages */
+        .sidebar { 
+            width: 250px; background: white; height: 100vh; border-right: 1px solid #e2e8f0; 
+            padding: 2rem 1.5rem; position: fixed; display: flex; flex-direction: column; 
+            box-sizing: border-box; z-index: 100;
+        }
+
+        .logo-box { display: flex; align-items: center; gap: 12px; margin-bottom: 3rem; }
+        .logo-img { width: 55px; height: 55px; object-fit: contain; }
+        .brand-name { color: #6366f1; margin: 0; font-size: 30px; }
+
+        .nav-links { flex-grow: 1; }
+        .nav-item { 
+            display: block; padding: 12px 0; color: #475569; 
+            text-decoration: none; font-weight: 500; font-size: 18px; 
+        }
+        .nav-item:hover { color: #6366f1; }
+
+        .logout-link { 
+            color: #ef4444; padding: 15px 0; text-decoration: none; 
+            font-weight: bold; border-top: 1px solid #f1f5f9; font-size: 18px;
+        }
+
+        /* Main Content: Offset by 250px to prevent overlap */
+        .main { margin-left: 250px; padding: 4rem; flex: 1; }
+        h1 { font-size: 32px; color: #1e293b; margin-top: 0; margin-bottom: 2rem; }
+
+        /* Table Styling matching your professional look */
+        table { 
+            width: 100%; border-collapse: collapse; background: white; 
+            border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
+            border: 1px solid #e2e8f0;
+        }
+        
+        th { background: #f8fafc; padding: 18px; text-align: left; color: #64748b; font-weight: 600; border-bottom: 2px solid #e2e8f0; }
+        td { padding: 18px; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 16px; }
+
+        /* Action Buttons */
+        .actions-cell { display: flex; gap: 20px; align-items: center; }
+        
+        .btn-view { color: #6366f1; text-decoration: none; font-weight: bold; }
+        .btn-view:hover { text-decoration: underline; }
+
+        .btn-delete { 
+            background: none; border: none; color: #ef4444; 
+            font-weight: bold; cursor: pointer; font-family: inherit; 
+            font-size: 16px; padding: 0;
+        }
+        .btn-delete:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo-box">
+            <img src="{{ url_for('static', filename='VAST.png') }}" class="logo-img">
+            <h1 class="brand-name">VAST</h1>
+        </div>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-item">Dashboard</a>
+            <a href="/history" class="nav-item">Scan History</a>
+        </div>
+        <a href="/logout" class="logout-link">Logout</a>
+    </div>
+
+    <div class="main">
+        <h1>Scan History</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Project Name</th>
+                    <th>Date Scanned</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in projects %}
+                <tr>
+                    <td style="font-weight: 500;">{{ p.name }}</td>
+                    <td>{{ p.date_created.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <div class="actions-cell">
+                            <a href="/view_project/{{ p.id }}" class="btn-view">View Report →</a>
+                            
+                            <form action="/delete_project/{{ p.id }}" method="POST" style="margin:0;" onsubmit="return confirm('Are you sure you want to delete this scan?');">
+                                <button type="submit" class="btn-delete">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
